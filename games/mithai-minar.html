@@ -79,6 +79,7 @@ const CG={sdk:null,ready:false,onCG:/crazygames/.test(location.hostname),
   })}
 };
 CG.init();
+const DEMO=/[?&]demo/.test(location.search); /* autopilot, only for recording preview videos */
 
 const W=450,H=720,cv=document.getElementById('c'),x=cv.getContext('2d');
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H),d=devicePixelRatio||1;cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=W*s*d;cv.height=H*s*d;x.setTransform(s*d,0,0,s*d,0,0);cv.style.marginTop=(innerHeight-H*s)/2+'px'}
@@ -142,6 +143,7 @@ function end(){
 }
 
 function update(k){
+  if(DEMO&&mov&&st==='play'){const top=stack[stack.length-1];if(Math.abs(mov.x-top.x)<(score%5===4?14:4))drop()}
   if(mov){mov.x+=mov.dir*spd*k;if(mov.x>W-mov.w*.2)mov.dir=-1;if(mov.x<-mov.w*.8)mov.dir=1}
   cam+=(camT-cam)*.08*k;flash=Math.max(0,flash-.05*k);
   for(const f of falls){f.vy+=.5*k;f.y+=f.vy*k;f.rot+=.03*k}falls=falls.filter(f=>f.y-cam<H+100);
@@ -196,7 +198,7 @@ $('bCont').onclick=async()=>{$('bCont').disabled=true;const r=await CG.ad('rewar
 function shop(){$('sCoins').textContent='Coins '+S.coins;$('shopList').innerHTML=TH.map((t,i)=>`<div class="item"><i>${[0,1,2,3,4].map(j=>`<span style="background:hsl(${(t.h+j*t.st*2)%360} ${t.s}% ${t.l}%)"></span>`).join('')}</i><b>${t.n}</b><button data-i="${i}" class="${S.th===i?'alt':''}">${S.th===i?'Using':S.owned.includes(i)?'Use':t.p+' coins'}</button></div>`).join('');show('shopOv')}
 $('bShop').onclick=shop;$('bBack').onclick=menu;
 $('shopList').onclick=e=>{const i=+e.target.dataset.i;if(isNaN(i))return;const t=TH[i];if(S.owned.includes(i))S.th=i;else if(S.coins>=t.p){S.coins-=t.p;S.owned.push(i);S.th=i;toast('Unlocked '+t.n+'!')}else{toast(`Need ${t.p-S.coins} more coins`);return}save();shop()};
-menu();
+if(DEMO)start();else menu();
 }
 </script>
 </body>

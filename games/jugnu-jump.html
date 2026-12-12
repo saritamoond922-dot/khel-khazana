@@ -77,6 +77,7 @@ const CG={sdk:null,ready:false,onCG:/crazygames/.test(location.hostname),
   })}
 };
 CG.init();
+const DEMO=/[?&]demo/.test(location.search); /* autopilot, only for recording preview videos */
 
 const W=450,H=720,cv=document.getElementById('c'),x=cv.getContext('2d');
 function fit(){const s=Math.min(innerWidth/W,innerHeight/H),d=devicePixelRatio||1;cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=W*s*d;cv.height=H*s*d;x.setTransform(s*d,0,0,s*d,0,0);cv.style.marginTop=(innerHeight-H*s)/2+'px'}
@@ -116,6 +117,7 @@ function spawn(){
   if(Math.random()<.75)drops.push({x:W+40+31,y:mid+(Math.random()-.5)*g*.5,got:false});
 }
 function update(k){
+  if(DEMO){const g=gates.find(g=>g.x+g.w>bug.x-bug.r);const ty=g?g.bot-45:H/2;if(bug.y>ty&&bug.vy>-1)flap()}
   dist+=speed*k;speed=Math.min(2.6+score*.04,5);
   bug.vy=Math.min(bug.vy+.42*k,10);bug.y+=bug.vy*k;
   if(dist>=spawnAt){spawn();spawnAt=dist+Math.max(190,250-score*1.2)}
@@ -196,7 +198,7 @@ $('bCont').onclick=async()=>{$('bCont').disabled=true;const r=await CG.ad('rewar
 function shop(){$('sCoins').textContent='Glow '+S.coins;$('shopList').innerHTML=SK.map((s,i)=>`<div class="item"><i style="background:${s.c};box-shadow:0 0 14px ${s.c}"></i><b>${s.n}</b><button data-i="${i}" class="${S.sk===i?'alt':''}">${S.sk===i?'Using':S.owned.includes(i)?'Use':s.p+' glow'}</button></div>`).join('');show('shopOv')}
 $('bShop').onclick=shop;$('bBack').onclick=menu;
 $('shopList').onclick=e=>{const i=+e.target.dataset.i;if(isNaN(i))return;const s=SK[i];if(S.owned.includes(i))S.sk=i;else if(S.coins>=s.p){S.coins-=s.p;S.owned.push(i);S.sk=i;toast('Unlocked '+s.n+'!')}else{toast(`Need ${s.p-S.coins} more glow`);return}save();shop()};
-menu();
+if(DEMO)start();else menu();
 }
 </script>
 </body>
