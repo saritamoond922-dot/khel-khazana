@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mithai Minar</title>
+<style>
+html,body{margin:0;height:100%;background:#ffe9f1;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;font-family:"Trebuchet MS",system-ui,sans-serif;color:#4a2340}
+canvas{display:block;margin:0 auto}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;background:rgba(255,236,244,.86)}
+.ov.on{display:flex}
+h1{font:900 48px/1 "Trebuchet MS",system-ui;margin:0;color:#e2457f}
+h2{font:900 34px/1.1 "Trebuchet MS",system-ui;margin:0;color:#e2457f}
+p{margin:0;font-size:17px}
+.big{font:900 64px/1 "Trebuchet MS",system-ui;color:#4a2340}
+button{font:800 18px system-ui;padding:13px 26px;border:0;border-radius:999px;background:#e2457f;color:#fff;min-width:220px;cursor:pointer;box-shadow:0 5px 0 #b02a5d}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b02a5d}
+button.gold{background:#ffb93d;color:#4a2340;box-shadow:0 5px 0 #c98510}
+button.alt{background:#fff;color:#4a2340;box-shadow:0 5px 0 #e8c3d3}
+button:focus-visible{outline:3px solid #4a2340;outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#4a2340;color:#fff;font-weight:800;padding:10px 18px;border-radius:999px;display:none;z-index:9;white-space:nowrap}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px}
+.item{background:#fff;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.item i{display:flex;width:90px;height:16px;border-radius:6px;overflow:hidden}
+.item i span{flex:1}
+.item button{min-width:0;width:100%;padding:9px;font-size:15px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="toast" id="toast"></div>
+
+<div class="ov on" id="menu">
+  <h1>Mithai<br>Minar</h1>
+  <p>Stack the sweets as high as you can.</p>
+  <p id="mInfo" style="font-weight:800"></p>
+  <button id="bPlay">Play</button>
+  <div class="row"><button class="alt" id="bShop" style="min-width:105px">Flavours</button><button class="alt" id="bSnd" style="min-width:105px">Sound: on</button></div>
+  <p style="font-size:14px;opacity:.7">Tap, click or press space to drop. Land it exactly for a perfect!</p>
+</div>
+
+<div class="ov" id="over">
+  <h2>Tower fell!</h2>
+  <div class="big" id="oScore"></div>
+  <p id="oInfo"></p>
+  <button class="gold" id="bCont">Watch ad: try this layer again</button>
+  <button id="bAgain">Play again</button>
+  <button class="alt" id="bMenu">Menu</button>
+</div>
+
+<div class="ov" id="shopOv">
+  <h2>Flavours</h2>
+  <p id="sCoins"></p>
+  <div class="shop" id="shopList"></div>
+  <button class="alt" id="bBack">Back</button>
+</div>
+
+<div class="ov" id="pause">
+  <h2>Paused</h2>
+  <button id="bResume">Resume</button>
+</div>
+
+<script>
+{
+/* ---------- CrazyGames SDK wrapper (loads only on crazygames.com; safe elsewhere) ---------- */
+const CG={sdk:null,ready:false,onCG:/crazygames/.test(location.hostname),
+  async init(){
+    if(!this.onCG)return;
+    await new Promise(r=>{const s=document.createElement('script');s.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
+    try{this.sdk=window.CrazyGames.SDK;await this.sdk.init();this.ready=true}catch(e){}
+  },
+  start(){try{this.ready&&this.sdk.game.gameplayStart()}catch(e){}},
+  stop(){try{this.ready&&this.sdk.game.gameplayStop()}catch(e){}},
+  happy(){try{this.ready&&this.sdk.game.happytime()}catch(e){}},
+  ad(type){return new Promise(res=>{
+    if(!this.ready)return res(type==='rewarded'&&!this.onCG?'done':'error');
+    try{this.sdk.ad.requestAd(type,{adStarted:()=>{muted=true},adFinished:()=>{muted=userMuted;res('done')},adError:()=>{muted=userMuted;res('error')}})}catch(e){res('error')}
+  })}
+};
+CG.init();
+
+const W=450,H=720,cv=document.getElementById('c'),x=cv.getContext('2d');
+function fit(){const s=Math.min(innerWidth/W,innerHeight/H),d=devicePixelRatio||1;cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=W*s*d;cv.height=H*s*d;x.setTransform(s*d,0,0,s*d,0,0);cv.style.marginTop=(innerHeight-H*s)/2+'px'}
+addEventListener('resize',fit);fit();
+
+const K='mithaiMinar1';let S={coins:0,best:0,th:0,owned:[0],day:'',streak:0,snd:true,games:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+
+let ac,userMuted=!S.snd,muted=userMuted;
+function tone(f,d=.1,t='sine',v=.08){if(!ac||muted)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function unlock(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state!=='running')ac.resume()}
+addEventListener('pointerup',unlock);addEventListener('keydown',unlock);addEventListener('touchend',unlock);
+
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id))};
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2000)}
+function today(o=0){const d=new Date(Date.now()-o*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function daily(){if(S.day===today())return;S.streak=S.day===today(1)?S.streak+1:1;S.day=today();const g=20*Math.min(S.streak,7);S.coins+=g;save();setTimeout(()=>toast(`Daily gift +${g} coins · day ${S.streak}`),400)}
+
+/* flavour = colour theme: start hue, hue step per layer, saturation, lightness */
+const TH=[{n:'Gulabi',h:340,st:6,s:75,l:78,p:0},{n:'Pista',h:85,st:4,s:55,l:72,p:120},{n:'Kesar',h:30,st:5,s:90,l:70,p:300},{n:'Rainbow',h:0,st:24,s:80,l:74,p:600}];
+const col=(i,dl=0)=>{const t=TH[S.th];return`hsl(${(t.h+i*t.st)%360} ${t.s}% ${t.l+dl}%)`};
+
+const BH=30,BASE=H-90,MAXW=220;
+let st='menu',stack=[],mov=null,cam=0,camT=0,score=0,combo=0,falls=[],parts=[],floats=[],cont=false,spd=2.6,flash=0,coinsRun=0;
+
+function addMover(){const top=stack[stack.length-1],dir=stack.length%2?1:-1;mov={x:dir>0?-top.w:W,w:top.w,dir};}
+function start(){stack=[{x:(W-MAXW)/2,w:MAXW}];score=0;combo=0;falls=[];parts=[];floats=[];cont=false;spd=2.6;coinsRun=0;cam=camT=0;addMover();st='play';show('');CG.start()}
+const yOf=i=>BASE-i*BH;
+
+function drop(){
+  if(st!=='play'||!mov)return;
+  const top=stack[stack.length-1],i=stack.length,dx=mov.x-top.x;
+  if(Math.abs(dx)<6){
+    combo++;mov.x=top.x;let w=top.w;if(combo>=3&&w<MAXW){w=Math.min(MAXW,w+10);mov.x=top.x-5}
+    stack.push({x:Math.max(0,mov.x),w});score++;coinsRun+=2;flash=1;
+    tone(520+combo*60,.18,'sine',.1);floats.push({t:combo>1?`PERFECT x${combo}`:'PERFECT',x:W/2,y:yOf(i)-30,l:50,c:'#e2457f'});
+    for(let k=0;k<14;k++)parts.push({x:mov.x+Math.random()*w,y:yOf(i),vx:(Math.random()-.5)*4,vy:-Math.random()*4,l:40,c:col(i)});
+  }else{
+    const l=Math.max(mov.x,top.x),r=Math.min(mov.x+mov.w,top.x+top.w),ov=r-l;
+    if(ov<=0){falls.push({x:mov.x,w:mov.w,y:yOf(i),vy:0,i,rot:0});mov=null;tone(160,.4,'sawtooth',.06);return setTimeout(end,700)}
+    combo=0;
+    if(mov.x<top.x)falls.push({x:mov.x,w:top.x-mov.x,y:yOf(i),vy:0,i,rot:0});else falls.push({x:r,w:mov.x+mov.w-r,y:yOf(i),vy:0,i,rot:0});
+    stack.push({x:l,w:ov});score++;coinsRun+=1;tone(330,.1,'triangle',.08);
+  }
+  if(score%10===0){toast(`${score} layers! Speed up`);CG.happy()}
+  if(score===S.best+1&&S.best>0){floats.push({t:'NEW BEST!',x:W/2,y:yOf(i)-60,l:80,c:'#ffb93d'});tone(990,.3)}
+  spd=Math.min(2.6+score*.07,7);
+  camT=Math.max(0,(stack.length-12)*BH);
+  addMover();
+}
+
+function end(){
+  st='over';CG.stop();S.games++;
+  const nb=score>S.best;if(nb)S.best=score;S.coins+=coinsRun;save();
+  $('oScore').textContent=score;
+  $('oInfo').textContent=(nb?'NEW BEST TOWER! ':`Best ${S.best} · only ${S.best-score+1} more for a new record. `)+`+${coinsRun} coins`;
+  $('bCont').style.display=!cont&&score>=3&&(CG.ready||!CG.onCG)?'':'none';
+  show('over');
+}
+
+function update(k){
+  if(mov){mov.x+=mov.dir*spd*k;if(mov.x>W-mov.w*.2)mov.dir=-1;if(mov.x<-mov.w*.8)mov.dir=1}
+  cam+=(camT-cam)*.08*k;flash=Math.max(0,flash-.05*k);
+  for(const f of falls){f.vy+=.5*k;f.y+=f.vy*k;f.rot+=.03*k}falls=falls.filter(f=>f.y-cam<H+100);
+  for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=.15*k;p.l-=k}parts=parts.filter(p=>p.l>0);
+  for(const f of floats){f.y-=.6*k;f.l-=k}floats=floats.filter(f=>f.l>0);
+}
+
+function rr(px,py,w,h,r){x.beginPath();x.roundRect?x.roundRect(px,py,w,h,r):x.rect(px,py,w,h)}
+function block(px,py,w,i){
+  x.fillStyle=col(i,-14);rr(px,py+4,w,BH-2,6);x.fill();
+  x.fillStyle=col(i);rr(px,py,w,BH-6,6);x.fill();
+  x.fillStyle='#ffffffb0';x.fillRect(px+4,py+3,Math.max(0,w-8),3);
+  x.fillStyle=col(i+9,-20);for(let s=10;s<w-6;s+=19){x.fillRect(px+s,py+10+((s*7+i*3)%9),3,3)}
+}
+function draw(){
+  const t=TH[S.th],h=(t.h+cam/8)%360,g=x.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,`hsl(${(h+40)%360} 80% 90%)`);g.addColorStop(1,`hsl(${h} 70% 94%)`);x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle='#ffffff70';for(let i=0;i<6;i++){const cy=((i*137+cam*.3)%(H+80))-40;x.beginPath();x.ellipse((i*97)%W,H-cy,50,16,0,0,7);x.fill()}
+  x.save();x.translate(0,cam);
+  x.fillStyle='#c98fae';rr(W/2-130,BASE+BH-4,260,22,8);x.fill();
+  stack.forEach((b,i)=>block(b.x,yOf(i),b.w,i));
+  if(flash>0&&stack.length){const b=stack[stack.length-1];x.globalAlpha=flash;x.strokeStyle='#fff';x.lineWidth=4;rr(b.x-3,yOf(stack.length-1)-3,b.w+6,BH,8);x.stroke();x.globalAlpha=1}
+  if(mov)block(mov.x,yOf(stack.length),mov.w,stack.length);
+  for(const f of falls){x.save();x.translate(f.x+f.w/2,f.y+BH/2);x.rotate(f.rot);block(-f.w/2,-BH/2,f.w,f.i);x.restore()}
+  for(const p of parts){x.globalAlpha=p.l/40;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}x.globalAlpha=1;
+  x.textAlign='center';x.textBaseline='middle';for(const f of floats){x.globalAlpha=Math.min(1,f.l/20);x.fillStyle=f.c;x.font='900 24px "Trebuchet MS",system-ui';x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;
+  x.restore();
+  if(st!=='menu'){
+    x.fillStyle='#4a2340';x.font='900 64px "Trebuchet MS",system-ui';x.textAlign='center';x.fillText(score,W/2,70);
+    x.font='700 15px system-ui';x.fillStyle='#4a2340aa';x.fillText(S.best?`best ${S.best}`:'build your first tower',W/2,112);
+    if(S.best>0){const p=Math.min(1,score/S.best);x.fillStyle='#ffffff90';rr(W/2-80,124,160,8,4);x.fill();x.fillStyle=p>=1?'#ffb93d':'#e2457f';rr(W/2-80,124,160*p,8,4);x.fill()}
+  }
+}
+
+let last=performance.now();
+function loop(t){const k=Math.min(2,(t-last)/16.67);last=t;if(st==='play'||st==='over')update(k);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+cv.addEventListener('pointerdown',drop);
+addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){if(st==='play'){drop();e.preventDefault()}}if(e.key==='Escape'||e.key==='p')pause()});
+function pause(){if(st==='play'){st='pause';CG.stop();show('pause')}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+$('bResume').onclick=()=>{st='play';show('');CG.start()};
+
+function menu(){st='menu';CG.stop();daily();$('mInfo').textContent=`Coins ${S.coins} · Best tower ${S.best}`;$('bSnd').textContent='Sound: '+(S.snd?'on':'off');show('menu')}
+$('bPlay').onclick=start;
+$('bSnd').onclick=()=>{S.snd=!S.snd;userMuted=muted=!S.snd;save();menu()};
+$('bAgain').onclick=async()=>{$('bAgain').disabled=true;await CG.ad('midgame');$('bAgain').disabled=false;start()};
+$('bMenu').onclick=menu;
+$('bCont').onclick=async()=>{$('bCont').disabled=true;const r=await CG.ad('rewarded');$('bCont').disabled=false;
+  if(r==='done'){cont=true;S.coins-=coinsRun;save();falls=[];addMover();st='play';show('');CG.start()}else toast('No ad right now')};
+function shop(){$('sCoins').textContent='Coins '+S.coins;$('shopList').innerHTML=TH.map((t,i)=>`<div class="item"><i>${[0,1,2,3,4].map(j=>`<span style="background:hsl(${(t.h+j*t.st*2)%360} ${t.s}% ${t.l}%)"></span>`).join('')}</i><b>${t.n}</b><button data-i="${i}" class="${S.th===i?'alt':''}">${S.th===i?'Using':S.owned.includes(i)?'Use':t.p+' coins'}</button></div>`).join('');show('shopOv')}
+$('bShop').onclick=shop;$('bBack').onclick=menu;
+$('shopList').onclick=e=>{const i=+e.target.dataset.i;if(isNaN(i))return;const t=TH[i];if(S.owned.includes(i))S.th=i;else if(S.coins>=t.p){S.coins-=t.p;S.owned.push(i);S.th=i;toast('Unlocked '+t.n+'!')}else{toast(`Need ${t.p-S.coins} more coins`);return}save();shop()};
+menu();
+}
+</script>
+</body>
+</html>

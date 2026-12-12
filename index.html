@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khel Khazana arcade</title>
+<meta name="claude:search" content="A small arcade of three original HTML5 browser games: a neon brick breaker, a pastel sweet-stacking tower game and a retro firefly flying game. Pick a card to play it full screen with mouse, touch or keyboard. Each game has coins, daily gifts, unlockable colours and best scores.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff6a3d,#2a0f08);--ink:light-dark(#1d0b05,#fff3ea);--card:light-dark(#fff3ea,#3b1a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Baloo 2",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:auto;padding:36px 20px 10px;display:flex;flex-wrap:wrap;gap:12px 30px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(40px,7vw,64px);line-height:1;margin:0;font-weight:800}
+header p{margin:0;max-width:440px}
+main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.g{background:var(--card);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;border:0;padding:0;color:inherit;font:inherit;text-align:left;transition:transform .15s}
+.g:hover{transform:translateY(-4px)}
+.g:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+.art{height:300px;position:relative;overflow:hidden}
+.g div.t{padding:16px 20px 20px}
+.g h2{margin:0;font-size:28px;line-height:1.1}
+.g p{margin:4px 0 10px}
+.tag{display:inline-block;background:var(--ink);color:var(--card);border-radius:99px;padding:2px 12px;font-weight:700;font-size:15px}
+/* brick art */
+.a1{background:linear-gradient(#1a0c3a,#060414)}
+.a1 .br{position:absolute;width:15%;height:22px;border-radius:5px}
+.a1 .pd{position:absolute;bottom:34px;left:38%;width:28%;height:12px;border-radius:6px;background:#2de2ff;box-shadow:0 0 18px #2de2ff}
+.a1 .bl{position:absolute;bottom:90px;left:55%;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 0 14px #fff}
+/* stack art */
+.a2{background:linear-gradient(#ffd6e6,#fff0f6)}
+.a2 .lay{position:absolute;height:30px;border-radius:7px;border-top:4px solid #ffffffb0}
+/* firefly art */
+.a3{background:linear-gradient(#04121a,#0d3b35)}
+.a3 .tr{position:absolute;width:62px;background:#1f5c3a;border-inline:6px solid #163f2a}
+.a3 .ff{position:absolute;left:34%;top:46%;width:22px;height:16px;background:#d4ff4a;box-shadow:0 0 30px 12px #d4ff4a66}
+.a3 .moon{position:absolute;right:30px;top:26px;width:60px;height:60px;border-radius:50%;box-shadow:12px -8px 0 0 #fffbe0}
+#play{position:fixed;inset:0;background:#000;display:none;z-index:5}
+#play.on{display:block}
+#play iframe{width:100%;height:100%;border:0;display:block}
+#back{position:fixed;left:12px;top:12px;z-index:6;font:700 16px "Baloo 2",system-ui;padding:8px 16px;min-height:44px;border-radius:99px;border:0;background:#fff;color:#1d0b05;cursor:pointer;display:none}
+#play.on+#back{display:block}
+footer{max-width:1240px;margin:auto;padding:10px 20px 40px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.g{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Khel Khazana</h1>
+  <p>Three original quick-play games. Each one has coins, a daily gift, colours to unlock and a best score to beat.</p>
+</header>
+<main id="list"></main>
+<div id="play"><iframe id="frame" title="Game" allow="autoplay; fullscreen"></iframe></div>
+<button id="back">← All games</button>
+<footer>All games, names and art here are made from scratch, so they are free of anyone else's copyright.</footer>
+<script>
+{
+const G=[
+ {f:'brick-toofan',n:'Brick Toofan',d:'Smash neon bricks, chain combos, catch power-ups.',tag:'Neon arcade',art:'a1'},
+ {f:'mithai-minar',n:'Mithai Minar',d:'Stack sweet layers. Land perfectly to grow your tower.',tag:'Pastel tapper',art:'a2'},
+ {f:'jugnu-jump',n:'Jugnu Jump',d:'Fly a firefly through the night forest gaps.',tag:'Retro night',art:'a3'}
+];
+const brick=()=>{const c=['#7b5cff','#ff3df0','#ff7a3d','#ffd23d'];let s='';for(let r=0;r<4;r++)for(let i=0;i<6;i++)if((r+i)%3)s+=`<i class="br" style="left:${4+i*16}%;top:${30+r*30}px;background:${c[(r+i)%4]}"></i>`;return s+'<i class="pd"></i><i class="bl"></i>'};
+const stack=()=>{let s='';for(let i=0;i<7;i++){const w=70-i*4+(i%2?6:0),l=15+(i*7%13);s+=`<i class="lay" style="bottom:${20+i*32}px;left:${l}%;width:${w}%;background:hsl(${340+i*6} 75% ${78-i}%)"></i>`}return s};
+const fly=()=>'<i class="moon"></i>'+[[22,90,90],[58,140,60],[86,60,110]].map(([l,t,b])=>`<i class="tr" style="left:${l}%;top:0;height:${t}px"></i><i class="tr" style="left:${l}%;bottom:0;height:${b}px"></i>`).join('')+'<i class="ff"></i>';
+const A={a1:brick,a2:stack,a3:fly};
+const L=document.getElementById('list'),P=document.getElementById('play'),F=document.getElementById('frame'),B=document.getElementById('back');
+L.innerHTML=G.map((g,i)=>`<button class="g" data-i="${i}"><div class="art ${g.art}">${A[g.art]()}</div><div class="t"><span class="tag">${g.tag}</span><h2>${g.n}</h2><p>${g.d}</p><b>Play now →</b></div></button>`).join('');
+L.onclick=e=>{const b=e.target.closest('.g');if(!b)return;const g=G[b.dataset.i];F.src='games/'+g.f+'.html';P.classList.add('on');location.hash=g.f;setTimeout(()=>F.focus(),300)};
+const close=()=>{P.classList.remove('on');F.src='about:blank';if(location.hash)location.hash=''};
+B.onclick=close;
+const open=()=>{const h=location.hash.slice(1),g=G.find(g=>g.f===h);if(g){F.src='games/'+g.f+'.html';P.classList.add('on')}};
+addEventListener('hashchange',()=>location.hash?open():close());open();
+}
+</script>
+</body>
+</html>
