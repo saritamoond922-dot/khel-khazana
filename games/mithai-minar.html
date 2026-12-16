@@ -5,200 +5,365 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Mithai Minar</title>
 <style>
-html,body{margin:0;height:100%;background:#ffe9f1;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;font-family:"Trebuchet MS",system-ui,sans-serif;color:#4a2340}
-canvas{display:block;margin:0 auto}
-.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:20px;background:rgba(255,236,244,.86)}
-.ov.on{display:flex}
-h1{font:900 48px/1 "Trebuchet MS",system-ui;margin:0;color:#e2457f}
-h2{font:900 34px/1.1 "Trebuchet MS",system-ui;margin:0;color:#e2457f}
-p{margin:0;font-size:17px}
-.big{font:900 64px/1 "Trebuchet MS",system-ui;color:#4a2340}
-button{font:800 18px system-ui;padding:13px 26px;border:0;border-radius:999px;background:#e2457f;color:#fff;min-width:220px;cursor:pointer;box-shadow:0 5px 0 #b02a5d}
+@font-face{font-family:Chewy;src:url(fonts/Chewy.woff2) format("woff2");font-display:block}
+:root{--pink:#e2457f;--deep:#4a2340;--gold:#ffb93d;--cream:#fff4ea}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#ffd6e6;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--deep)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:min(2.2vh,16px);text-align:center;padding:16px;background:rgba(255,236,244,.8);backdrop-filter:blur(4px)}
+.ov.on{display:flex;animation:fade .25s ease}
+.ov.clear{background:radial-gradient(ellipse at center,#fff4f8e8 0,#fff4f8a0 45%,#fff4f820 80%);backdrop-filter:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.logo{font:400 min(13vw,19vh,156px)/.85 Chewy,"Comic Sans MS",cursive;color:#fff;text-shadow:0 .05em 0 var(--pink),.04em .04em 0 var(--pink),-.04em .04em 0 var(--pink),0 .1em .2em #e2457f66;margin:0}
+h2{font:400 min(8vw,10vh,68px)/1 Chewy,cursive;margin:0;color:var(--pink)}
+p{margin:0;font-size:min(3.4vh,20px)}
+.big{font:400 min(14vh,100px)/1 Chewy,cursive;color:var(--deep)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+button{font:800 min(3.6vh,21px) system-ui,sans-serif;padding:.6em 1.5em;min-height:min(9vh,48px);border:0;border-radius:999px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:0 5px 0 #b02a5d;transition:transform .08s}
+button:hover{transform:translateY(-2px)}
 button:active{transform:translateY(3px);box-shadow:0 2px 0 #b02a5d}
-button.gold{background:#ffb93d;color:#4a2340;box-shadow:0 5px 0 #c98510}
-button.alt{background:#fff;color:#4a2340;box-shadow:0 5px 0 #e8c3d3}
-button:focus-visible{outline:3px solid #4a2340;outline-offset:3px}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#4a2340;color:#fff;font-weight:800;padding:10px 18px;border-radius:999px;display:none;z-index:9;white-space:nowrap}
-.shop{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:10px}
-.item{background:#fff;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center}
-.item i{display:flex;width:90px;height:16px;border-radius:6px;overflow:hidden}
+button.gold{background:var(--gold);color:var(--deep);box-shadow:0 5px 0 #c98510}
+button.ghost{background:#fff;color:var(--deep);box-shadow:0 5px 0 #e8c3d3}
+button.wide{min-width:min(44vw,300px)}
+button:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+button:disabled{opacity:.5}
+.coins{font:800 min(3.4vh,20px) system-ui;color:#b5651d}
+.mis{display:flex;flex-direction:column;gap:6px;width:min(90vw,480px)}
+.mi{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:6px 12px;font-size:min(2.8vh,16px);text-align:left;box-shadow:0 2px 0 #f0c9d8}
+.mi .bar{flex:1;height:8px;background:#f6dbe6;border-radius:4px;overflow:hidden}
+.mi .bar i{display:block;height:100%;background:var(--pink)}
+.mi.done{background:#ffe9b8}
+.mi b{min-width:58px;text-align:right;color:#b5651d}
+.shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:min(1.6vh,12px);width:min(94vw,720px,150vh)}
+.item{background:#fff;border-radius:18px;padding:min(1.6vh,12px) 8px;display:flex;flex-direction:column;gap:min(1.2vh,8px);align-items:center;border:3px solid transparent}
+.item.sel{border-color:var(--pink)}
+.item i{display:flex;width:84%;height:16px;border-radius:6px;overflow:hidden}
 .item i span{flex:1}
-.item button{min-width:0;width:100%;padding:9px;font-size:15px}
+.item b{font-size:min(2.6vh,16px)}
+.item button{min-width:0;width:100%;padding:.3em;font-size:min(2.6vh,15px);min-height:min(7vh,40px)}
+.toast{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);background:var(--deep);color:#fff;font-weight:800;font-size:min(3.2vh,19px);padding:10px 22px;border-radius:999px;display:none;z-index:9;white-space:nowrap}
+.icon{width:52px;height:52px;min-height:0;padding:0;font-size:22px}
+#tut{position:fixed;left:50%;top:62%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#tut.on{display:flex}
+#tut .hand{width:60px;height:60px;border-radius:50%;border:4px solid var(--deep);background:#ffffff88;animation:tap 1s ease-in-out infinite}
+@keyframes tap{0%,100%{transform:scale(1)}50%{transform:scale(.75)}}
+#tut p{font:800 min(3.6vh,22px) system-ui;background:#fff;padding:6px 14px;border-radius:999px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="toast" id="toast"></div>
+<div id="tut"><div class="hand"></div><p id="tutT">Tap when the layer is over the tower</p></div>
 
-<div class="ov on" id="menu">
-  <h1>Mithai<br>Minar</h1>
-  <p>Stack the sweets as high as you can.</p>
-  <p id="mInfo" style="font-weight:800"></p>
-  <button id="bPlay">Play</button>
-  <div class="row"><button class="alt" id="bShop" style="min-width:105px">Flavours</button><button class="alt" id="bSnd" style="min-width:105px">Sound: on</button></div>
-  <p style="font-size:14px;opacity:.7">Tap, click or press space to drop. Land it exactly for a perfect!</p>
+<div class="ov clear" id="title">
+  <div class="logo">Mithai<br>Minar</div>
+  <div class="coins" id="tCoins"></div>
+  <button class="wide" id="bPlay">Play</button>
+  <div class="row">
+    <button class="ghost" id="bMis">Missions</button>
+    <button class="ghost" id="bShop">Flavours</button>
+    <button class="ghost icon" id="bSfx" aria-label="Sound effects">🔊</button>
+    <button class="ghost icon" id="bMus" aria-label="Music">♪</button>
+  </div>
 </div>
 
-<div class="ov" id="over">
-  <h2>Tower fell!</h2>
-  <div class="big" id="oScore"></div>
-  <p id="oInfo"></p>
-  <button class="gold" id="bCont">Watch ad: try this layer again</button>
-  <button id="bAgain">Play again</button>
-  <button class="alt" id="bMenu">Menu</button>
+<div class="ov" id="misOv">
+  <h2>Missions</h2>
+  <p>Finish missions to earn coins. New ones appear when you finish.</p>
+  <div class="mis" id="misList"></div>
+  <button class="ghost" id="bMisBack">Back</button>
 </div>
 
 <div class="ov" id="shopOv">
   <h2>Flavours</h2>
-  <p id="sCoins"></p>
+  <div class="coins" id="sCoins"></div>
   <div class="shop" id="shopList"></div>
-  <button class="alt" id="bBack">Back</button>
+  <button class="ghost" id="bShopBack">Back</button>
 </div>
 
 <div class="ov" id="pause">
   <h2>Paused</h2>
-  <button id="bResume">Resume</button>
+  <button class="wide" id="bResume">Resume</button>
+  <div class="row"><button class="ghost" id="bQuit">Menu</button><button class="ghost icon" id="bSfx2" aria-label="Sound effects">🔊</button><button class="ghost icon" id="bMus2" aria-label="Music">♪</button></div>
+</div>
+
+<div class="ov" id="over">
+  <h2 id="oT">Tower fell!</h2>
+  <div class="big" id="oScore"></div>
+  <p id="oInfo"></p>
+  <div class="mis" id="oMis"></div>
+  <button class="gold wide" id="bCont">▶ Watch ad: retry this layer</button>
+  <div class="row"><button id="bAgain">Play again</button><button class="ghost" id="bMenu">Menu</button></div>
 </div>
 
 <script>
 {
-/* ---------- CrazyGames SDK wrapper (loads only on crazygames.com; safe elsewhere) ---------- */
-const CG={sdk:null,ready:false,onCG:/crazygames/.test(location.hostname),
+/* =============== CrazyGames SDK v3 wrapper (loads only on CrazyGames; game works without it) =============== */
+const CG={sdk:null,ready:false,playing:false,onCG:/crazygames/.test(location.hostname),
   async init(){
     if(!this.onCG)return;
     await new Promise(r=>{const s=document.createElement('script');s.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';s.onload=r;s.onerror=r;document.head.appendChild(s)});
-    try{this.sdk=window.CrazyGames.SDK;await this.sdk.init();this.ready=true}catch(e){}
+    try{this.sdk=window.CrazyGames.SDK;await this.sdk.init();this.ready=true;
+      try{const st=this.sdk.game.settings;if(st&&st.muteAudio)Snd.sdkMute=true;this.sdk.game.addSettingsChangeListener(n=>{Snd.sdkMute=!!n.muteAudio;Snd.apply()})}catch(e){}
+    }catch(e){}
   },
-  start(){try{this.ready&&this.sdk.game.gameplayStart()}catch(e){}},
-  stop(){try{this.ready&&this.sdk.game.gameplayStop()}catch(e){}},
-  happy(){try{this.ready&&this.sdk.game.happytime()}catch(e){}},
+  call(f){try{this.ready&&f(this.sdk)}catch(e){}},
+  loadStart(){this.call(s=>s.game.loadingStart())},loadStop(){this.call(s=>s.game.loadingStop())},
+  start(){if(this.playing)return;this.playing=true;this.call(s=>s.game.gameplayStart())},
+  stop(){if(!this.playing)return;this.playing=false;this.call(s=>s.game.gameplayStop())},
+  happy(){this.call(s=>s.game.happytime())},
   ad(type){return new Promise(res=>{
     if(!this.ready)return res(type==='rewarded'&&!this.onCG?'done':'error');
-    try{this.sdk.ad.requestAd(type,{adStarted:()=>{muted=true},adFinished:()=>{muted=userMuted;res('done')},adError:()=>{muted=userMuted;res('error')}})}catch(e){res('error')}
-  })}
+    try{this.sdk.ad.requestAd(type,{adStarted:()=>{Snd.adMute=true;Snd.apply()},adFinished:()=>{Snd.adMute=false;Snd.apply();res('done')},adError:()=>{Snd.adMute=false;Snd.apply();res('error')}})}catch(e){res('error')}
+  })},
+  get(k){try{if(this.ready&&this.sdk.data)return this.sdk.data.getItem(k)}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{if(this.ready&&this.sdk.data)this.sdk.data.setItem(k,v)}catch(e){}try{localStorage.setItem(k,v)}catch(e){}}
 };
-CG.init();
-const DEMO=/[?&]demo/.test(location.search); /* autopilot, only for recording preview videos */
+const DEMO=/[?&]demo/.test(location.search); /* autopilot, only used to record preview videos */
 
-const W=450,H=720,cv=document.getElementById('c'),x=cv.getContext('2d');
-function fit(){const s=Math.min(innerWidth/W,innerHeight/H),d=devicePixelRatio||1;cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=W*s*d;cv.height=H*s*d;x.setTransform(s*d,0,0,s*d,0,0);cv.style.marginTop=(innerHeight-H*s)/2+'px'}
-addEventListener('resize',fit);fit();
+/* =============== save =============== */
+const KEY='mithaiMinar2';
+let S={coins:0,best:0,th:0,own:[0],sfx:true,mus:true,tut:false,day:'',streak:0,games:0,mis:null,misLvl:0};
+function load(){try{Object.assign(S,JSON.parse(CG.get(KEY))||{})}catch(e){}}
+const save=()=>CG.set(KEY,JSON.stringify(S));
 
-const K='mithaiMinar1';let S={coins:0,best:0,th:0,owned:[0],day:'',streak:0,snd:true,games:0};
-try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+/* =============== sound =============== */
+const Snd={ac:null,master:null,sfxG:null,musG:null,adMute:false,sdkMute:false,
+  init(){if(this.ac)return;try{const A=window.AudioContext||window.webkitAudioContext;this.ac=new A();this.master=this.ac.createGain();this.master.connect(this.ac.destination);this.sfxG=this.ac.createGain();this.sfxG.connect(this.master);this.musG=this.ac.createGain();this.musG.connect(this.master);this.apply();Music.start()}catch(e){}},
+  resume(){this.init();if(this.ac&&this.ac.state!=='running')this.ac.resume()},
+  apply(){if(!this.ac)return;this.master.gain.value=this.adMute||this.sdkMute?0:1;this.sfxG.gain.value=S.sfx?.5:0;this.musG.gain.value=S.mus?.2:0},
+  tone(f,d=.1,type='sine',v=.3,slide=0,delay=0){const a=this.ac;if(!a||!S.sfx)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(this.sfxG);o.start(t);o.stop(t+d+.02)},
+  noise(d=.2,v=.3,hp=600){const a=this.ac;if(!a||!S.sfx)return;const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length)**3;const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=hp;g.gain.value=v;s.buffer=b;s.connect(f);f.connect(g);g.connect(this.sfxG);s.start()}
+};
+const SCALE=[0,2,4,7,9,12,14,16,19,21,24];
+const sfx={
+  place:()=>{Snd.noise(.12,.5,500);Snd.tone(180,.12,'sine',.35,.6)},
+  perfect:c=>{const n=60+SCALE[Math.min(c,SCALE.length-1)];Snd.tone(440*Math.pow(2,(n+12-69)/12),.35,'sine',.3);Snd.tone(440*Math.pow(2,(n+19-69)/12),.3,'triangle',.12,1,.04)},
+  cut:()=>{Snd.noise(.1,.4,1500);Snd.tone(300,.1,'triangle',.2,.7)},
+  coin:()=>{Snd.tone(1319,.08,'square',.12);Snd.tone(1760,.14,'square',.12,1,.07)},
+  fall:()=>{Snd.tone(400,.6,'sawtooth',.18,.25);Snd.noise(.4,.5,300)},
+  grow:()=>{[0,.07,.14].forEach((d,i)=>Snd.tone(660+i*220,.12,'triangle',.2,1,d))},
+  stage:()=>{[523,659,784,1046,1318].forEach((f,i)=>Snd.tone(f,.2,'triangle',.22,1,i*.08))},
+  click:()=>Snd.tone(760,.05,'triangle',.2)
+};
+const Music={on:false,step:0,next:0,
+  start(){if(this.on||!Snd.ac)return;this.on=true;setInterval(()=>this.tick(),60)},
+  tick(){const a=Snd.ac;if(!a||a.state!=='running')return;const sp=60/120/2;if(this.next<a.currentTime)this.next=a.currentTime+.05;
+    const mel=[72,76,79,76,74,77,81,77,72,76,79,84,83,79,76,74],bass=[48,53,55,48];
+    while(this.next<a.currentTime+.25){const i=this.step%16,bar=Math.floor(this.step/16)%4;
+      if(i%4===0)this.note(bass[bar],this.next,sp*3,'triangle',.4);
+      if(i%4===2)this.note(bass[bar]+7,this.next,sp*1.5,'triangle',.22);
+      if(i%2===0&&((i+bar)%6)!==5)this.note(mel[(i+bar*3)%16],this.next,sp*1.2,'sine',.16);
+      this.next+=sp;this.step++}},
+  note(m,t,d,type,v){const a=Snd.ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(Snd.musG);o.start(t);o.stop(t+d+.02)}
+};
+['pointerdown','keydown','touchend'].forEach(e=>addEventListener(e,()=>Snd.resume()));
 
-let ac,userMuted=!S.snd,muted=userMuted;
-function tone(f,d=.1,t='sine',v=.08){if(!ac||muted)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function unlock(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state!=='running')ac.resume()}
-addEventListener('pointerup',unlock);addEventListener('keydown',unlock);addEventListener('touchend',unlock);
+/* =============== canvas =============== */
+const W=1280,H=720,BH=46,BASE_Y=590,MAXW=380,CX=W/2;
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+let sc=1,ox=0,oy=0,dpr=1;
+function fit(){dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;sc=Math.min(innerWidth/W,innerHeight/H);ox=(innerWidth-W*sc)/2;oy=(innerHeight-H*sc)/2}
+addEventListener('resize',fit);
 
-const $=id=>document.getElementById(id);
-const show=id=>{document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id))};
-function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2000)}
-function today(o=0){const d=new Date(Date.now()-o*864e5);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
-function daily(){if(S.day===today())return;S.streak=S.day===today(1)?S.streak+1:1;S.day=today();const g=20*Math.min(S.streak,7);S.coins+=g;save();setTimeout(()=>toast(`Daily gift +${g} coins · day ${S.streak}`),400)}
+/* flavours = colour themes */
+const TH=[{n:'Gulabi',h:340,st:6,s:75,l:76,p:0},{n:'Pista',h:85,st:5,s:55,l:70,p:120},{n:'Kesar',h:32,st:4,s:92,l:68,p:300},{n:'Coconut',h:30,st:2,s:30,l:88,p:500},{n:'Chocolate',h:20,st:3,s:45,l:42,p:800},{n:'Blueberry',h:230,st:6,s:60,l:72,p:1200},{n:'Mango',h:42,st:3,s:95,l:62,p:1600},{n:'Rainbow',h:0,st:26,s:80,l:72,p:2500}];
+const col=(i,dl=0)=>{const t=TH[S.th];return`hsl(${(t.h+i*t.st)%360} ${t.s}% ${Math.max(5,Math.min(95,t.l+dl))}%)`};
+const STAGES=[{n:'Bazaar',at:0,sky:['#ffd6e6','#fff1e0']},{n:'Rooftops',at:12,sky:['#ffc6a8','#ffe9d1']},{n:'Clouds',at:25,sky:['#a8dcff','#e8f6ff']},{n:'High sky',at:40,sky:['#6a8cff','#bcd4ff']},{n:'Space',at:60,sky:['#120c3a','#3b2a7a']}];
+const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
 
-/* flavour = colour theme: start hue, hue step per layer, saturation, lightness */
-const TH=[{n:'Gulabi',h:340,st:6,s:75,l:78,p:0},{n:'Pista',h:85,st:4,s:55,l:72,p:120},{n:'Kesar',h:30,st:5,s:90,l:70,p:300},{n:'Rainbow',h:0,st:24,s:80,l:74,p:600}];
-const col=(i,dl=0)=>{const t=TH[S.th];return`hsl(${(t.h+i*t.st)%360} ${t.s}% ${t.l+dl}%)`};
+/* =============== missions =============== */
+const MT=[
+ {t:'score',f:n=>`Build a tower ${n} layers high`,b:[10,18,28,40,60]},
+ {t:'perf',f:n=>`Land ${n} perfect layers in one game`,b:[3,6,10,15,22]},
+ {t:'streak',f:n=>`Get a perfect streak of ${n}`,b:[2,3,5,7,10]},
+ {t:'gold',f:n=>`Place ${n} golden layers in one game`,b:[1,2,3,4,6]},
+ {t:'games',f:n=>`Play ${n} games`,b:[3,5,8,12,20]}];
+function newMis(slot){const used=(S.mis||[]).map(m=>m&&m.t);const opts=MT.filter(m=>!used.includes(m.t));const m=opts[Math.floor(Math.random()*opts.length)]||MT[slot];const lv=Math.min(4,Math.floor(S.misLvl/3));return{t:m.t,goal:m.b[lv],prog:0,rew:30+lv*25}}
+function ensureMis(){if(!Array.isArray(S.mis)||S.mis.length!==3){S.mis=[];for(let i=0;i<3;i++)S.mis.push(newMis(i))}}
+const misText=m=>MT.find(t=>t.t===m.t).f(m.goal);
+function misHTML(){return S.mis.map(m=>`<div class="mi${m.prog>=m.goal?' done':''}"><span style="flex:2">${misText(m)}</span><div class="bar"><i style="width:${Math.min(100,m.prog/m.goal*100)}%"></i></div><b>◉ ${m.rew}</b></div>`).join('')}
+function evalMis(run){let earned=0;const done=[];S.mis.forEach((m,i)=>{const v=m.t==='games'?m.prog+1:run[m.t];m.prog=m.t==='games'?v:Math.max(m.prog,v);if(m.prog>=m.goal){earned+=m.rew;done.push(misText(m));S.misLvl++;S.mis[i]=null;S.mis[i]=newMis(i)}});S.coins+=earned;return{earned,done}}
 
-const BH=30,BASE=H-90,MAXW=220;
-let st='menu',stack=[],mov=null,cam=0,camT=0,score=0,combo=0,falls=[],parts=[],floats=[],cont=false,spd=2.6,flash=0,coinsRun=0;
-
-function addMover(){const top=stack[stack.length-1],dir=stack.length%2?1:-1;mov={x:dir>0?-top.w:W,w:top.w,dir};}
-function start(){stack=[{x:(W-MAXW)/2,w:MAXW}];score=0;combo=0;falls=[];parts=[];floats=[];cont=false;spd=2.6;coinsRun=0;cam=camT=0;addMover();st='play';show('');CG.start()}
-const yOf=i=>BASE-i*BH;
-
+/* =============== state =============== */
+let st='title',attract=true,stack=[],mov=null,cam=0,camT=0,zoom=1,zoomT=1,score=0,combo=0,bestCombo=0,perfRun=0,goldRun=0,coinsRun=0,falls=[],parts=[],pops=[],rings=[],shake=0,cont=false,stageI=0,banner=0,overT=0,nextGold=8,tm=0;
+const DT=1/120;
+function spd(){return Math.min(330+score*12,880)}
+const yOf=i=>BASE_Y-i*BH;
+function addMover(){const top=stack[stack.length-1],dir=stack.length%2?1:-1,gold=stack.length>=nextGold;if(gold)nextGold=stack.length+7+Math.floor(Math.random()*6);
+  mov={x:dir>0?120-top.w:W-120,w:top.w,dir,gold,bob:0}}
+function reset(){stack=[{x:CX-MAXW/2,w:MAXW,sq:0}];score=0;combo=0;bestCombo=0;perfRun=0;goldRun=0;coinsRun=0;falls=[];parts=[];pops=[];rings=[];cam=camT=0;zoom=zoomT=1;stageI=0;banner=0;nextGold=8;addMover()}
+function start(){reset();attract=false;cont=false;st='play';hideAll();CG.start();if(!S.tut&&!DEMO)showTut(true)}
 function drop(){
-  if(st!=='play'||!mov)return;
+  if(!mov||(st!=='play'&&!attract))return;
+  showTut(false);
   const top=stack[stack.length-1],i=stack.length,dx=mov.x-top.x;
-  if(Math.abs(dx)<6){
-    combo++;mov.x=top.x;let w=top.w;if(combo>=3&&w<MAXW){w=Math.min(MAXW,w+10);mov.x=top.x-5}
-    stack.push({x:Math.max(0,mov.x),w});score++;coinsRun+=2;flash=1;
-    tone(520+combo*60,.18,'sine',.1);floats.push({t:combo>1?`PERFECT x${combo}`:'PERFECT',x:W/2,y:yOf(i)-30,l:50,c:'#e2457f'});
-    for(let k=0;k<14;k++)parts.push({x:mov.x+Math.random()*w,y:yOf(i),vx:(Math.random()-.5)*4,vy:-Math.random()*4,l:40,c:col(i)});
+  if(Math.abs(dx)<7){
+    combo++;bestCombo=Math.max(bestCombo,combo);perfRun++;let w=top.w,nx=top.x;
+    if(combo>=3&&w<MAXW){w=Math.min(MAXW,w+14);nx=top.x-(w-top.w)/2;if(!attract){sfx.grow();pop('GROW!',CX,yOf(i)-70,'#2bb673',30)}}
+    stack.push({x:nx,w,sq:1,gold:mov.gold});score++;coinsRun+=2+(mov.gold?8:0);
+    if(!attract){sfx.perfect(combo);pop(combo>1?`PERFECT x${combo}`:'PERFECT',CX,yOf(i)-36,'#e2457f',combo>2?40:32)}
+    rings.push({x:nx+w/2,y:yOf(i)+BH/2,w,r:0,l:.5});
+    for(let k=0;k<18;k++)parts.push({x:nx+Math.random()*w,y:yOf(i),vx:(Math.random()-.5)*300,vy:-Math.random()*360,l:.8,c:col(i+k),sz:5});
   }else{
     const l=Math.max(mov.x,top.x),r=Math.min(mov.x+mov.w,top.x+top.w),ov=r-l;
-    if(ov<=0){falls.push({x:mov.x,w:mov.w,y:yOf(i),vy:0,i,rot:0});mov=null;tone(160,.4,'sawtooth',.06);return setTimeout(end,700)}
+    if(ov<=0){falls.push({x:mov.x,w:mov.w,y:yOf(i),vy:0,vx:mov.dir*120,i,rot:0,vr:mov.dir*2.5,gold:mov.gold});mov=null;if(!attract){sfx.fall();shake=10}return lose()}
     combo=0;
-    if(mov.x<top.x)falls.push({x:mov.x,w:top.x-mov.x,y:yOf(i),vy:0,i,rot:0});else falls.push({x:r,w:mov.x+mov.w-r,y:yOf(i),vy:0,i,rot:0});
-    stack.push({x:l,w:ov});score++;coinsRun+=1;tone(330,.1,'triangle',.08);
+    const cutX=mov.x<top.x?mov.x:r,cutW=mov.x<top.x?top.x-mov.x:mov.x+mov.w-r;
+    falls.push({x:cutX,w:cutW,y:yOf(i),vy:0,vx:(mov.x<top.x?-1:1)*90,i,rot:0,vr:(mov.x<top.x?-1:1)*3,gold:mov.gold});
+    stack.push({x:l,w:ov,sq:1,gold:mov.gold});score++;coinsRun+=1+(mov.gold?3:0);if(!attract){sfx.place();sfx.cut()}
   }
-  if(score%10===0){toast(`${score} layers! Speed up`);CG.happy()}
-  if(score===S.best+1&&S.best>0){floats.push({t:'NEW BEST!',x:W/2,y:yOf(i)-60,l:80,c:'#ffb93d'});tone(990,.3)}
-  spd=Math.min(2.6+score*.07,7);
-  camT=Math.max(0,(stack.length-12)*BH);
+  if(mov.gold){goldRun++;if(!attract){sfx.coin();pop('+'+(combo?10:4)+' ◉',CX+180,yOf(i)-20,'#d4890b',28)}}
+  if(!attract){
+    if(score===S.best+1&&S.best>0){pop('NEW BEST!',CX,yOf(i)-110,'#d4890b',44);CG.happy()}
+    const si=STAGES.reduce((a,s,k)=>score>=s.at?k:a,0);if(si!==stageI){stageI=si;banner=2.5;sfx.stage()}
+    if(score%10===0)CG.happy();
+  }
+  camT=Math.max(0,(stack.length-7)*BH);
   addMover();
 }
-
-function end(){
-  st='over';CG.stop();S.games++;
-  const nb=score>S.best;if(nb)S.best=score;S.coins+=coinsRun;save();
-  $('oScore').textContent=score;
-  $('oInfo').textContent=(nb?'NEW BEST TOWER! ':`Best ${S.best} · only ${S.best-score+1} more for a new record. `)+`+${coinsRun} coins`;
-  $('bCont').style.display=!cont&&score>=3&&(CG.ready||!CG.onCG)?'':'none';
-  show('over');
+function lose(){if(attract){setTimeout(()=>{if(attract)reset()},900);return}st='falling';overT=1.4;CG.stop();zoomT=Math.min(1,560/(stack.length*BH+160))}
+function step(){
+  if(mov){mov.x+=mov.dir*spd()*DT*(attract&&!DEMO?.8:1);if(mov.x>W-80-mov.w*.2)mov.dir=-1;if(mov.x<80-mov.w*.8)mov.dir=1;
+    if(DEMO||attract){const top=stack[stack.length-1];const tol=attract?(score%4===3?40:5):(score%5===4?22:5);if(Math.abs(mov.x-top.x)<tol)drop()}}
 }
-
-function update(k){
-  if(DEMO&&mov&&st==='play'){const top=stack[stack.length-1];if(Math.abs(mov.x-top.x)<(score%5===4?14:4))drop()}
-  if(mov){mov.x+=mov.dir*spd*k;if(mov.x>W-mov.w*.2)mov.dir=-1;if(mov.x<-mov.w*.8)mov.dir=1}
-  cam+=(camT-cam)*.08*k;flash=Math.max(0,flash-.05*k);
-  for(const f of falls){f.vy+=.5*k;f.y+=f.vy*k;f.rot+=.03*k}falls=falls.filter(f=>f.y-cam<H+100);
-  for(const p of parts){p.x+=p.vx*k;p.y+=p.vy*k;p.vy+=.15*k;p.l-=k}parts=parts.filter(p=>p.l>0);
-  for(const f of floats){f.y-=.6*k;f.l-=k}floats=floats.filter(f=>f.l>0);
+function fx(dt){
+  cam+=(camT-cam)*Math.min(1,dt*6);zoom+=(zoomT-zoom)*Math.min(1,dt*3);
+  for(const b of stack)b.sq=Math.max(0,b.sq-dt*5);
+  for(const f of falls){f.vy+=1400*dt;f.y+=f.vy*dt;f.x+=f.vx*dt;f.rot+=f.vr*dt}falls=falls.filter(f=>f.y<BASE_Y+800);
+  for(const p of parts){p.vy+=900*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);if(parts.length>400)parts.splice(0,parts.length-400);
+  for(const p of pops){p.y-=40*dt;p.l-=dt}pops=pops.filter(p=>p.l>0);
+  for(const r of rings){r.r+=dt*2.4;r.l-=dt}rings=rings.filter(r=>r.l>0);
+  shake=Math.max(0,shake-dt*40);banner=Math.max(0,banner-dt);
+  if(st==='falling'){overT-=dt;if(overT<=0)gameOver()}
 }
+function pop(t,px,py,c,sz){pops.push({t,x:px,y:py,l:1,c,sz})}
 
-function rr(px,py,w,h,r){x.beginPath();x.roundRect?x.roundRect(px,py,w,h,r):x.rect(px,py,w,h)}
-function block(px,py,w,i){
-  x.fillStyle=col(i,-14);rr(px,py+4,w,BH-2,6);x.fill();
-  x.fillStyle=col(i);rr(px,py,w,BH-6,6);x.fill();
-  x.fillStyle='#ffffffb0';x.fillRect(px+4,py+3,Math.max(0,w-8),3);
-  x.fillStyle=col(i+9,-20);for(let s=10;s<w-6;s+=19){x.fillRect(px+s,py+10+((s*7+i*3)%9),3,3)}
+/* =============== draw =============== */
+const CLOUDS=Array.from({length:14},(_,i)=>({x:(i*211)%1500-100,y:-i*260+300,w:90+(i*37)%90,sp:6+(i%4)*4}));
+const STARS=Array.from({length:90},()=>({x:Math.random()*1600-160,y:Math.random()*720,s:1+Math.random()*2}));
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function skyAt(h){let i=0;for(let k=0;k<STAGES.length;k++)if(h>=STAGES[k].at)i=k;const a=STAGES[i],b=STAGES[Math.min(i+1,STAGES.length-1)];const t=b===a?0:Math.min(1,(h-a.at)/(b.at-a.at));return[mix(a.sky[0],b.sky[0],t),mix(a.sky[1],b.sky[1],t)]}
+function layer(px,py,w,i,gold,sq=0){
+  if(w<=0)return;const h=BH;x.save();x.translate(px+w/2,py+h);x.scale(1+sq*.06,1-sq*.18);x.translate(-(px+w/2),-(py+h));
+  const base=gold?'#f2b52b':col(i),dark=gold?'#c98510':col(i,-16),light=gold?'#ffe79a':col(i,12);
+  x.fillStyle=dark;rr(px,py+6,w,h-4,9);x.fill();
+  x.fillStyle=base;rr(px,py,w,h-8,9);x.fill();
+  x.fillStyle=light;rr(px+3,py+2,w-6,10,6);x.fill();
+  x.fillStyle='rgba(255,255,255,.55)';x.fillRect(px+10,py+4,Math.max(0,w*.35),3);
+  if(gold){x.fillStyle='#fff';for(let k=14;k<w-8;k+=34){const tw=(Math.sin(tm*5+k)+1)/2;x.globalAlpha=tw;x.beginPath();x.moveTo(px+k,py+14);x.lineTo(px+k+3,py+18);x.lineTo(px+k,py+22);x.lineTo(px+k-3,py+18);x.fill()}x.globalAlpha=1}
+  else{const sp=[col(i+40,-10),col(i+120,-5),'#ffffff'];for(let k=12;k<w-8;k+=17){x.fillStyle=sp[(k+i)%3];x.save();x.translate(px+k,py+18+((k*7+i*5)%12));x.rotate(k);x.fillRect(-5,-2,10,4);x.restore()}}
+  x.restore();
 }
 function draw(){
-  const t=TH[S.th],h=(t.h+cam/8)%360,g=x.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,`hsl(${(h+40)%360} 80% 90%)`);g.addColorStop(1,`hsl(${h} 70% 94%)`);x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.fillStyle='#ffffff70';for(let i=0;i<6;i++){const cy=((i*137+cam*.3)%(H+80))-40;x.beginPath();x.ellipse((i*97)%W,H-cy,50,16,0,0,7);x.fill()}
-  x.save();x.translate(0,cam);
-  x.fillStyle='#c98fae';rr(W/2-130,BASE+BH-4,260,22,8);x.fill();
-  stack.forEach((b,i)=>block(b.x,yOf(i),b.w,i));
-  if(flash>0&&stack.length){const b=stack[stack.length-1];x.globalAlpha=flash;x.strokeStyle='#fff';x.lineWidth=4;rr(b.x-3,yOf(stack.length-1)-3,b.w+6,BH,8);x.stroke();x.globalAlpha=1}
-  if(mov)block(mov.x,yOf(stack.length),mov.w,stack.length);
-  for(const f of falls){x.save();x.translate(f.x+f.w/2,f.y+BH/2);x.rotate(f.rot);block(-f.w/2,-BH/2,f.w,f.i);x.restore()}
-  for(const p of parts){x.globalAlpha=p.l/40;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,3,0,7);x.fill()}x.globalAlpha=1;
-  x.textAlign='center';x.textBaseline='middle';for(const f of floats){x.globalAlpha=Math.min(1,f.l/20);x.fillStyle=f.c;x.font='900 24px "Trebuchet MS",system-ui';x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;
-  x.restore();
-  if(st!=='menu'){
-    x.fillStyle='#4a2340';x.font='900 64px "Trebuchet MS",system-ui';x.textAlign='center';x.fillText(score,W/2,70);
-    x.font='700 15px system-ui';x.fillStyle='#4a2340aa';x.fillText(S.best?`best ${S.best}`:'build your first tower',W/2,112);
-    if(S.best>0){const p=Math.min(1,score/S.best);x.fillStyle='#ffffff90';rr(W/2-80,124,160,8,4);x.fill();x.fillStyle=p>=1?'#ffb93d':'#e2457f';rr(W/2-80,124,160*p,8,4);x.fill()}
+  const h=score+cam/BH*0+0,sky=skyAt(Math.max(cam/BH,0)+(st==='falling'||st==='over'?0:0));
+  x.setTransform(1,0,0,1,0,0);const g=x.createLinearGradient(0,0,0,cv.height);g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,cv.width,cv.height);
+  x.setTransform(sc*dpr,0,0,sc*dpr,ox*dpr,oy*dpr);
+  if(shake>0)x.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  const camH=cam/BH;
+  if(camH>45){x.globalAlpha=Math.min(1,(camH-45)/15);x.fillStyle='#fff';for(const s of STARS)x.fillRect(s.x,s.y,s.s,s.s);x.globalAlpha=1}
+  /* zoom around tower base for the game-over view */
+  x.save();x.translate(CX,H*.92);x.scale(zoom,zoom);x.translate(-CX,-H*.92);
+  const cy=cam*zoom/zoom;
+  /* clouds (parallax) */
+  x.fillStyle='rgba(255,255,255,.75)';for(const c of CLOUDS){const yy=c.y+cam*.5,xx=((c.x+tm*c.sp)%1600)-160;if(yy<-120||yy>H+60)continue;x.beginPath();x.ellipse(xx,yy,c.w,c.w*.3,0,0,7);x.ellipse(xx+c.w*.4,yy-c.w*.18,c.w*.55,c.w*.32,0,0,7);x.ellipse(xx-c.w*.4,yy-c.w*.08,c.w*.45,c.w*.26,0,0,7);x.fill()}
+  x.translate(0,cam);
+  /* ground: bazaar silhouettes and table */
+  if(cam<600){
+    x.fillStyle='rgba(226,69,127,.16)';const sh=[[-140,200,160],[60,150,230],[300,120,190],[900,130,210],[1100,190,170],[1300,150,200]];for(const [sx,hh,ww] of sh){rr(sx,BASE_Y+BH-hh,ww,hh+200,[18,18,0,0]);x.fill();x.beginPath();x.moveTo(sx-10,BASE_Y+BH-hh);x.lineTo(sx+ww/2,BASE_Y+BH-hh-50);x.lineTo(sx+ww+10,BASE_Y+BH-hh);x.fill()}
+    x.fillStyle='#c98fae';rr(CX-260,BASE_Y+BH-2,520,26,12);x.fill();x.fillStyle='#a86d8e';x.fillRect(CX-230,BASE_Y+BH+24,30,200);x.fillRect(CX+200,BASE_Y+BH+24,30,200);
+    x.fillStyle='#f4e2ea';x.beginPath();x.ellipse(CX,BASE_Y+BH+2,220,14,0,0,7);x.fill();
   }
+  stack.forEach((b,i)=>{const yy=yOf(i);if(yy+cam<-60/zoom-400||yy+cam>H+60)return;layer(b.x,yy,b.w,i,b.gold,b.sq)});
+  for(const r of rings){x.globalAlpha=Math.max(0,r.l*2);x.strokeStyle='#fff';x.lineWidth=4;rr(r.x-r.w/2-r.r*30,r.y-BH/2-r.r*14,r.w+r.r*60,BH+r.r*28,14);x.stroke()}x.globalAlpha=1;
+  if(mov){const yy=yOf(stack.length);
+    const top=stack[stack.length-1];x.strokeStyle='rgba(74,35,64,.18)';x.setLineDash([8,8]);x.lineWidth=2;x.strokeRect(top.x,yy,top.w,BH-6);x.setLineDash([]);
+    layer(mov.x,yy,mov.w,stack.length,mov.gold)}
+  for(const f of falls){x.save();x.translate(f.x+f.w/2,f.y+BH/2);x.rotate(f.rot);layer(-f.w/2,-BH/2,f.w,f.i,f.gold);x.restore()}
+  for(const p of parts){x.globalAlpha=Math.min(1,p.l*2);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,p.sz,0,7);x.fill()}x.globalAlpha=1;
+  x.textAlign='center';x.textBaseline='middle';
+  for(const p of pops){x.globalAlpha=Math.min(1,p.l*2);x.font=`400 ${p.sz}px Chewy,cursive`;x.lineWidth=7;x.strokeStyle='#fff';x.strokeText(p.t,p.x,p.y);x.fillStyle=p.c;x.fillText(p.t,p.x,p.y)}x.globalAlpha=1;
+  x.restore();
+  if(!attract)hud();
+  if(banner>0&&!attract){x.globalAlpha=Math.min(1,banner,2.7-banner);x.textAlign='center';x.font='800 20px system-ui';x.fillStyle=stageI>=3?'#fff':'#4a2340';x.fillText('YOU REACHED',W/2,H*.26);x.font='400 64px Chewy,cursive';x.lineWidth=10;x.strokeStyle='#fff';x.strokeText(STAGES[stageI].n,W/2,H*.26+52);x.fillStyle='#e2457f';x.fillText(STAGES[stageI].n,W/2,H*.26+52);x.globalAlpha=1}
+}
+const PAUSE={x:W-74,y:14,w:58,h:52};
+function hud(){
+  const dark=cam/BH>38;
+  x.textAlign='center';x.textBaseline='middle';x.font='400 96px Chewy,cursive';x.lineWidth=10;x.strokeStyle='#fff';x.strokeText(score,W/2,72);x.fillStyle='#4a2340';x.fillText(score,W/2,72);
+  x.font='800 18px system-ui';x.fillStyle=dark?'#fff':'#4a2340';if(S.best)x.fillText(`Best ${S.best}`,W/2,132);
+  if(S.best>0){const p=Math.min(1,score/S.best);x.fillStyle='rgba(255,255,255,.7)';rr(W/2-110,146,220,10,5);x.fill();x.fillStyle=p>=1?'#f2b52b':'#e2457f';rr(W/2-110,146,Math.max(6,220*p),10,5);x.fill()}
+  x.textAlign='left';x.font='800 22px system-ui';x.fillStyle='#b5651d';x.fillText('◉ '+(S.coins+coinsRun),24,40);
+  if(combo>1){x.font='400 30px Chewy,cursive';x.fillStyle='#e2457f';x.fillText('Perfect streak x'+combo,24,80)}
+  x.fillStyle='rgba(255,255,255,.75)';rr(PAUSE.x,PAUSE.y,PAUSE.w,PAUSE.h,14);x.fill();x.fillStyle='#4a2340';x.fillRect(PAUSE.x+20,PAUSE.y+14,6,24);x.fillRect(PAUSE.x+32,PAUSE.y+14,6,24);
 }
 
-let last=performance.now();
-function loop(t){const k=Math.min(2,(t-last)/16.67);last=t;if(st==='play'||st==='over')update(k);draw();requestAnimationFrame(loop)}
-requestAnimationFrame(loop);
+/* =============== loop =============== */
+let last=performance.now(),acc=0;
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;tm+=dt;
+  if(st==='play'||attract){acc+=dt;while(acc>=DT){step();acc-=DT}}else acc=0;
+  fx(dt);draw();requestAnimationFrame(loop)}
 
-cv.addEventListener('pointerdown',drop);
-addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'||e.key==='ArrowDown'){if(st==='play'){drop();e.preventDefault()}}if(e.key==='Escape'||e.key==='p')pause()});
-function pause(){if(st==='play'){st='pause';CG.stop();show('pause')}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-$('bResume').onclick=()=>{st='play';show('');CG.start()};
+/* =============== flow =============== */
+const $=id=>document.getElementById(id);
+const coarse=matchMedia('(pointer:coarse)').matches;
+const OV=['title','misOv','shopOv','pause','over'];
+function show(id){OV.forEach(o=>$(o).classList.toggle('on',o===id))}
+function hideAll(){show('')}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2400)}
+function showTut(on){$('tut').classList.toggle('on',on);$('tutT').textContent=coarse?'Tap when the layer is over the tower':'Click or press Space when the layer is over the tower';if(!on&&!S.tut&&!attract){S.tut=true;save()}}
+function gameOver(){
+  st='over';S.games++;
+  const nb=score>S.best;if(nb)S.best=score;S.coins+=coinsRun;
+  const r=evalMis({score,perf:perfRun,streak:bestCombo,gold:goldRun});save();
+  $('oT').textContent=nb&&score>0?'New record tower!':'Tower fell!';$('oScore').textContent=score;
+  $('oInfo').textContent=`+${coinsRun+r.earned} coins`+(nb?'':` · Best ${S.best} · ${S.best-score+1} more for a record`);
+  $('oMis').innerHTML=(r.done.length?`<div class="mi done"><span style="flex:1">Mission done: ${r.done.join(', ')}</span><b>+${r.earned}</b></div>`:'')+misHTML();
+  $('bCont').style.display=!cont&&score>=5&&(CG.ready||!CG.onCG)?'':'none';$('bCont').disabled=false;
+  show('over');
+}
+function pause(){if(st!=='play')return;st='pause';CG.stop();syncSnd();show('pause')}
+function resume(){st='play';hideAll();CG.start()}
+function title(){st='title';attract=true;CG.stop();daily();ensureMis();reset();
+  $('tCoins').textContent='◉ '+S.coins+' coins · Best tower '+S.best;syncSnd();show('title')}
+function daily(){const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),y=new Date(Date.now()-864e5),yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();if(S.day===k)return;S.streak=S.day===yk?S.streak+1:1;S.day=k;const g=20*Math.min(S.streak,7);S.coins+=g;save();setTimeout(()=>toast(`Daily gift +${g} coins · day ${S.streak}`),500)}
+function shop(){st='shop';$('sCoins').textContent='◉ '+S.coins+' coins';
+  $('shopList').innerHTML=TH.map((t,i)=>`<div class="item${S.th===i?' sel':''}"><i>${[0,1,2,3,4].map(j=>`<span style="background:hsl(${(t.h+j*t.st*2)%360} ${t.s}% ${t.l}%)"></span>`).join('')}</i><b>${t.n}</b><button data-i="${i}" class="${S.th===i?'ghost':S.own.includes(i)?'':'gold'}">${S.th===i?'Using':S.own.includes(i)?'Use':'◉ '+t.p}</button></div>`).join('');show('shopOv')}
+function syncSnd(){for(const id of['bSfx','bSfx2'])$(id).textContent=S.sfx?'🔊':'🔇';for(const id of['bMus','bMus2'])$(id).style.opacity=S.mus?1:.4;Snd.apply()}
 
-function menu(){st='menu';CG.stop();daily();$('mInfo').textContent=`Coins ${S.coins} · Best tower ${S.best}`;$('bSnd').textContent='Sound: '+(S.snd?'on':'off');show('menu')}
-$('bPlay').onclick=start;
-$('bSnd').onclick=()=>{S.snd=!S.snd;userMuted=muted=!S.snd;save();menu()};
-$('bAgain').onclick=async()=>{$('bAgain').disabled=true;await CG.ad('midgame');$('bAgain').disabled=false;start()};
-$('bMenu').onclick=menu;
-$('bCont').onclick=async()=>{$('bCont').disabled=true;const r=await CG.ad('rewarded');$('bCont').disabled=false;
-  if(r==='done'){cont=true;S.coins-=coinsRun;save();falls=[];addMover();st='play';show('');CG.start()}else toast('No ad right now')};
-function shop(){$('sCoins').textContent='Coins '+S.coins;$('shopList').innerHTML=TH.map((t,i)=>`<div class="item"><i>${[0,1,2,3,4].map(j=>`<span style="background:hsl(${(t.h+j*t.st*2)%360} ${t.s}% ${t.l}%)"></span>`).join('')}</i><b>${t.n}</b><button data-i="${i}" class="${S.th===i?'alt':''}">${S.th===i?'Using':S.owned.includes(i)?'Use':t.p+' coins'}</button></div>`).join('');show('shopOv')}
-$('bShop').onclick=shop;$('bBack').onclick=menu;
-$('shopList').onclick=e=>{const i=+e.target.dataset.i;if(isNaN(i))return;const t=TH[i];if(S.owned.includes(i))S.th=i;else if(S.coins>=t.p){S.coins-=t.p;S.owned.push(i);S.th=i;toast('Unlocked '+t.n+'!')}else{toast(`Need ${t.p-S.coins} more coins`);return}save();shop()};
-if(DEMO)start();else menu();
+/* =============== input =============== */
+function toLogical(e){return{x:(e.clientX-ox)/sc,y:(e.clientY-oy)/sc}}
+cv.addEventListener('pointerdown',e=>{if(st!=='play')return;const p=toLogical(e);if(p.x>PAUSE.x-10&&p.y<PAUSE.y+PAUSE.h+10)return pause();drop()});
+addEventListener('keydown',e=>{if(e.repeat)return;
+  if(['Space','ArrowDown','Enter','KeyS'].includes(e.code)&&st==='play'){drop();e.preventDefault()}
+  if(e.code==='KeyP'){if(st==='play')pause();else if(st==='pause')resume()}});
+addEventListener('blur',()=>{if(!DEMO)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!DEMO)pause()});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+const on=(id,f)=>$(id).addEventListener('click',e=>{sfx.click();f(e)});
+on('bPlay',start);
+on('bMis',()=>{st='mis';ensureMis();$('misList').innerHTML=misHTML();show('misOv')});on('bMisBack',title);
+on('bShop',shop);on('bShopBack',title);
+$('shopList').addEventListener('click',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;const it=TH[i];
+  if(!S.own.includes(i)){if(S.coins<it.p){toast(`Need ${it.p-S.coins} more coins`);return}S.coins-=it.p;S.own.push(i);sfx.stage();toast(it.n+' unlocked!')}S.th=i;save();shop()});
+const tg=k=>()=>{S[k]=!S[k];save();syncSnd()};
+on('bSfx',tg('sfx'));on('bSfx2',tg('sfx'));on('bMus',tg('mus'));on('bMus2',tg('mus'));
+on('bResume',resume);on('bQuit',title);
+on('bAgain',async()=>{$('bAgain').disabled=true;await CG.ad('midgame');$('bAgain').disabled=false;start()});
+on('bMenu',title);
+on('bCont',async()=>{$('bCont').disabled=true;const r=await CG.ad('rewarded');if(r==='done'){cont=true;S.coins-=coinsRun;S.games--;save();falls=[];zoomT=1;addMover();st='play';hideAll();CG.start()}else{$('bCont').disabled=false;toast('No ad available right now')}});
+
+/* =============== boot =============== */
+(async()=>{
+  await CG.init();CG.loadStart();load();ensureMis();
+  try{await document.fonts.load('40px Chewy')}catch(e){}
+  fit();CG.loadStop();
+  if(DEMO){S.sfx=false;S.mus=false;start()}else title();
+  requestAnimationFrame(t=>{last=t;loop(t)});
+})();
 }
 </script>
 </body>
