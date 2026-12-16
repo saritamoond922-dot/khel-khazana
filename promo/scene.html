@@ -63,9 +63,11 @@ Object.assign(t.style,{fontFamily:T.font,fontSize:fs+'px',color:T.col,top:(G==='
 if(G==='mithai'&&W/H>.9){t.style.top='8%';t.style.textAlign='right';t.style.right='6%';t.style.left='auto'}
 if(MODE==='video'){
   const v=document.getElementById('v'),d=document.getElementById('dim');
-  if(land){const h=H,w=h*450/720;Object.assign(v.style,{left:(W-w)/2+'px',top:0,width:w+'px',height:h+'px',boxShadow:`0 0 ${u*8}px ${T.sh}`});}
+  const WIDE=q.get('wide')!==null;
+  if(WIDE){if(land)Object.assign(v.style,{left:0,top:0,width:W+'px',height:H+'px'});else{const w=W,h=W*9/16;Object.assign(v.style,{left:0,top:(H-h)*.62+'px',width:w+'px',height:h+'px',boxShadow:`0 0 ${u*8}px ${T.sh}`})}}
+  else if(land){const h=H,w=h*450/720;Object.assign(v.style,{left:(W-w)/2+'px',top:0,width:w+'px',height:h+'px',boxShadow:`0 0 ${u*8}px ${T.sh}`});}
   else Object.assign(v.style,{left:0,top:0,width:W+'px',height:H+'px'});
-  window.go=()=>{v.src=`../games/${T.game}.html?demo`;v.onload=()=>{v.style.opacity=1;d.style.opacity=land?.45:0;if(land){t.style.transition='all .5s';t.style.opacity=0}}};
+  window.go=()=>{v.src=`../games/${T.game}.html?demo`;v.onload=()=>{v.style.opacity=1;d.style.opacity=land||WIDE?.45:0;t.style.transition='all .5s';if(land)t.style.opacity=0;else if(WIDE){t.style.top='4%'}}};
 }
 }
 </script></body></html>
